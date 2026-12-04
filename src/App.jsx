@@ -6,11 +6,17 @@ import DashboardPanels from './components/DashboardPanels.jsx';
 import TrafficMap from './components/TrafficMap.jsx';
 import RailSummaryPanel from './components/RailSummaryPanel.jsx';
 import SeaSummaryPanel from './components/SeaSummaryPanel.jsx';
+import InsightsSection from './components/InsightsSection.jsx';
 import ActivityFeed from './components/ActivityFeed.jsx';
 import TrafficExplorerTable from './components/TrafficExplorerTable.jsx';
 import Footer from './components/Footer.jsx';
 import { useNordRadarData } from './hooks/useNordRadarData.js';
-import { computeMaritimeStats, computeRailwayStats } from './utils/analytics.js';
+import {
+  buildTrafficInsights,
+  computeMaritimeStats,
+  computeRailwayStats,
+  computeRegionalActivity,
+} from './utils/analytics.js';
 
 function getInitialTheme() {
   try {
@@ -53,6 +59,14 @@ export default function App() {
 
   const railStats = useMemo(() => computeRailwayStats(trains), [trains]);
   const seaStats = useMemo(() => computeMaritimeStats(vessels), [vessels]);
+  const regionalActivity = useMemo(
+    () => computeRegionalActivity(trains, vessels),
+    [trains, vessels]
+  );
+  const trafficInsights = useMemo(
+    () => buildTrafficInsights(railStats, seaStats, regionalActivity),
+    [railStats, seaStats, regionalActivity]
+  );
 
   const hasAnyError = Boolean(railError || seaError);
   const isRateLimited =
@@ -131,6 +145,13 @@ export default function App() {
           }
           seaAnalyticsSlot={
             <SeaSummaryPanel stats={seaStats} loading={seaLoading} error={seaError} />
+          }
+          insightsSlot={
+            <InsightsSection
+              regionalActivity={regionalActivity}
+              insights={trafficInsights}
+              loading={railLoading && seaLoading}
+            />
           }
           feedSlot={<ActivityFeed events={activityEvents} />}
           tableSlot={

@@ -8,6 +8,18 @@ vi.mock('react-leaflet', () => ({
   useMap: () => ({ setView: vi.fn() }),
 }));
 
+vi.mock('recharts', async () => {
+  const actual = await vi.importActual('recharts');
+  return {
+    ...actual,
+    ResponsiveContainer: ({ children }) => (
+      <div data-testid="mock-recharts-container" style={{ width: 320, height: 160 }}>
+        {children}
+      </div>
+    ),
+  };
+});
+
 import App from './App.jsx';
 import KpiStrip from './components/KpiStrip.jsx';
 
@@ -131,6 +143,8 @@ describe('NordRadar Dashboard — Rail & Maritime Integration (Chunk 5)', () => 
     expect(screen.getAllByText('KIARA').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('FI HEL')).toBeInTheDocument();
     expect(screen.getAllByText(/new telemetry detected/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/geographic corridor activity/i)).toBeInTheDocument();
+    expect(screen.getByText(/100% of tracked trains \(2\/2\)/i)).toBeInTheDocument();
   });
 
   it('pauses and resumes automatic polling via header control', async () => {

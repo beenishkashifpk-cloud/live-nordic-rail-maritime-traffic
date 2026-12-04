@@ -165,3 +165,81 @@ export function computeMaritimeStats(vessels = []) {
     speedDistribution,
   };
 }
+
+export function classifyNordicZone(lat, lon) {
+  if (lat >= 65.8) return 'Lapland & Far North';
+  if (lat >= 63.5) return 'Bothnia & Oulu Corridor';
+  if (lat >= 60.7 && lat < 63.5) return 'Central Lakeland (Tampere–Kuopio)';
+  if (lat < 61.3 && lon < 22.5) return 'SW Archipelago & Turku';
+  return 'Helsinki & Gulf of Finland';
+}
+
+export function computeRegionalActivity(trains = [], vessels = []) {
+  const zones = new Map([
+    ['Helsinki & Gulf of Finland', { zone: 'Helsinki & Gulf of Finland', trains: 0, vessels: 0 }],
+    ['SW Archipelago & Turku', { zone: 'SW Archipelago & Turku', trains: 0, vessels: 0 }],
+    [
+      'Central Lakeland (Tampere–Kuopio)',
+      { zone: 'Central Lakeland (Tampere–Kuopio)', trains: 0, vessels: 0 },
+    ],
+    ['Bothnia & Oulu Corridor', { zone: 'Bothnia & Oulu Corridor', trains: 0, vessels: 0 }],
+    ['Lapland & Far North', { zone: 'Lapland & Far North', trains: 0, vessels: 0 }],
+  ]);
+
+  for (const t of trains) {
+    const key = classifyNordicZone(t.lat, t.lon);
+    const entry = zones.get(key);
+    if (entry) entry.trains += 1;
+  }
+
+  for (const v of vessels) {
+    const key = classifyNordicZone(v.lat, v.lon);
+    const entry = zones.get(key);
+    if (entry) entry.vessels += 1;
+  }
+
+  return Array.from(zones.values())
+    .map((z) => ({ ...z, total: z.trains + z.vessels }))
+    .sort((a, b) => b.total - a.total);
+}
+
+export function buildTrafficInsights(railStats, seaStats, regionalActivity) {
+  const insights = [];
+
+  if (railStats?.totalCount > 0) {
+    const movingPct = Math.round((railStats.movingCount / railStats.totalCount) * 100);
+    const topCat = railStats.categoryBreakdown[0];
+    const highSpeedCount = railStats.speedDistribution
+      .filter((b) => b.band === '121–160' || b.band === '160+')
+      .reduce((sum, b) => sum + b.count, 0);
+
+    insights.push(
+      `${movingPct}% of tracked trains (${railStats.movingCount}/${railStats.totalCount}) are actively moving; ${highSpeedCount} are cruising above 120 km/h.`
+    );
+    if (topCat) {
+      insights.push(
+        `Dominant rail traffic category is ${topCat.name} (${topCat.count} active units).`
+      );
+    }
+  }
+
+  if (seaStats?.totalCount > 0) {
+    const underwayPct = Math.round((seaStats.underwayCount / seaStats.totalCount) * 100);
+    const topShip = seaStats.typeBreakdown[0];
+    insights.push(
+      `${underwayPct}% of Baltic AIS vessels (${seaStats.underwayCount}/${seaStats.totalCount}) are underway, averaging ${seaStats.avgUnderwaySog} kt.`
+    );
+    if (topShip) {
+      insights.push(`Leading maritime vessel class is ${topShip.name} (${topShip.count} vessels).`);
+    }
+  }
+
+  if (regionalActivity?.length > 0 && regionalActivity[0].total > 0) {
+    const busiest = regionalActivity[0];
+    insights.push(
+      `Highest combined activity is in ${busiest.zone} (${busiest.trains} trains, ${busiest.vessels} vessels).`
+    );
+  }
+
+  return insights;
+}

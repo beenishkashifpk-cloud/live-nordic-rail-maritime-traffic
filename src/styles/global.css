@@ -935,3 +935,59 @@ button {
   line-height: 1.45;
   color: #0f172a;
 }
+
+/* Charts & Operational Insights */
+.chart-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 10px 4px;
+}
+
+.chart-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.chart-canvas {
+  width: 100%;
+  height: 145px;
+}
+
+.chart-canvas--tall {
+  height: 200px;
+}
+
+.insights-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.insights-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.insight-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  border-left: 3px solid var(--accent-rail);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+@media (max-width: 1180px) {
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+}

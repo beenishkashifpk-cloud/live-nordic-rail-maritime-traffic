@@ -1,3 +1,13 @@
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+
 export default function SeaSummaryPanel({ stats, loading = false, error = null }) {
   if (loading) {
     return (
@@ -49,8 +59,32 @@ export default function SeaSummaryPanel({ stats, loading = false, error = null }
         </div>
       </div>
 
+      <div className="chart-box">
+        <div className="chart-title">Vessel SOG Distribution (knots)</div>
+        <div className="chart-canvas">
+          <ResponsiveContainer width="100%" height={145}>
+            <BarChart data={stats.speedDistribution} margin={{ top: 6, right: 8, left: -22, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.16)" vertical={false} />
+              <XAxis dataKey="band" tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
+              <Tooltip
+                cursor={{ fill: 'rgba(45,212,191,0.08)' }}
+                contentStyle={{
+                  backgroundColor: '#0c1322',
+                  borderColor: 'rgba(148,163,184,0.28)',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  color: '#f1f5f9',
+                }}
+              />
+              <Bar dataKey="count" name="Vessels" fill="#2dd4bf" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
       <div className="breakdown-list" aria-label="Vessel type breakdown">
-        {stats.typeBreakdown.slice(0, 5).map((item) => (
+        {stats.typeBreakdown.slice(0, 4).map((item) => (
           <div key={item.name} className="breakdown-row">
             <div className="breakdown-label-row">
               <span>{item.name}</span>

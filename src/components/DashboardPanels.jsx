@@ -4,6 +4,7 @@ export default function DashboardPanels({
   mapSlot,
   railAnalyticsSlot,
   seaAnalyticsSlot,
+  insightsSlot,
   feedSlot,
   tableSlot,
 }) {
@@ -84,6 +85,8 @@ export default function DashboardPanels({
           </article>
         </div>
       </section>
+
+      {insightsSlot}
 
       <section className="secondary-grid" aria-label="Live Activity and Detailed Traffic Tables">
         <article className="panel-card">

@@ -9,6 +9,7 @@ export default defineConfig({
     setupFiles: './src/test/setup.js',
     css: false,
     testTimeout: 15000,
-    maxWorkers: 2,
+    pool: 'vmThreads',
+    maxWorkers: 1,
   },
 });

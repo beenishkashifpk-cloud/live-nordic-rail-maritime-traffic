@@ -2,8 +2,8 @@
 
 | Chunk | Title | Status | Commit | Notes |
 |---|---|---|---|---|
-| 1 | Existing Project and API Audit | COMPLETED | pending | Repo inspected, Digitraffic REST + GraphQL + AIS + tile providers verified live. |
-| 2 | Project Foundation | NOT STARTED | — | Vite + React 19 + Leaflet + Recharts + Lucide + Vitest setup. |
+| 1 | Existing Project and API Audit | COMPLETED | `28d181d` | Repo inspected, Digitraffic REST + GraphQL + AIS + tile providers verified live. |
+| 2 | Project Foundation | COMPLETED | current | Vite 8 + React 19 + Leaflet + Recharts + Lucide + Vitest + ESLint verified. |
 | 3 | Professional Dashboard UI | NOT STARTED | — | Control-room layout, header, KPI cards, responsive CSS, theme toggle. |
 | 4 | Railway Integration | NOT STARTED | — | `train-locations/latest/` + GraphQL enrichment + stats + states. |
 | 5 | Maritime Integration | NOT STARTED | — | `ais/v1/locations` + `ais/v1/vessels` + stats + update indicators. |
@@ -19,12 +19,24 @@
 
 ## Chunk 1 — Existing Project and API Audit
 - **Status:** COMPLETED
+- **Commit:** `28d181d` (pushed to `origin/main`)
 - **Completed Tasks:**
   - Inspected GitHub repository `beenishkashifpk-cloud/live_Nordic_Rail_MaritimeTraffic-Intelligence` (branch `main`, initial commit `a5ef359`).
-  - Checked local environment (`git 2.56.0`, `node v24.22.0`, `npm 11.19.1`).
   - Verified Digitraffic Railway REST, GraphQL, and Maritime AIS endpoints, headers, CORS preflight, and live freshness.
   - Verified CARTO dark and OpenStreetMap tile endpoints.
   - Documented verified fields, rate-limit budget (~22 req/min), and technical risks in `docs/API_FEASIBILITY.md`.
-- **Files Created:** `docs/API_FEASIBILITY.md`, `docs/PROGRESS.md`
-- **Tests Executed:** Live HTTP/CORS/freshness probes via `curl.exe` and `Invoke-WebRequest` against all target Digitraffic and tile endpoints.
-- **Next Chunk:** Chunk 2 — Project Foundation.
+
+## Chunk 2 — Project Foundation
+- **Status:** COMPLETED
+- **Completed Tasks:**
+  - Configured `.gitignore`, `package.json`, `vite.config.js`, `eslint.config.js`, and `index.html`.
+  - Installed dependencies (`react@19.3.1`, `react-dom@19.3.1`, `leaflet@1.9.4`, `react-leaflet@5.0.0`, `recharts@3.11.3`, `lucide-react@1.87.0`, `vite@8.4.1`, `vitest@5.1.2`, `@testing-library/react@16.3.3`, `eslint@10.16.0`).
+  - Created folder structure (`src/services`, `src/hooks`, `src/utils`, `src/components`, `src/styles`, `src/test`).
+  - Created `src/styles/tokens.css`, `src/styles/global.css`, `src/main.jsx`, `src/App.jsx`, `src/App.test.jsx`, `src/test/setup.js`.
+- **Files Created:** `.gitignore`, `package.json`, `package-lock.json`, `vite.config.js`, `eslint.config.js`, `index.html`, `src/main.jsx`, `src/App.jsx`, `src/App.test.jsx`, `src/test/setup.js`, `src/styles/tokens.css`, `src/styles/global.css`, folder `.gitkeep` files.
+- **Files Modified:** `docs/PROGRESS.md`
+- **Tests Executed:**
+  - `npm test` (`vitest run`): 1 test file, 1 test passed.
+  - `npm run lint` (`eslint .`): 0 errors, 0 warnings.
+  - `npm run build` (`vite build`): production bundle built in 1.67s.
+- **Next Chunk:** Chunk 3 — Professional Dashboard UI.

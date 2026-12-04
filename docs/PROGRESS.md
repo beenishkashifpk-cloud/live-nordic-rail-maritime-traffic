@@ -13,7 +13,7 @@
 | 9 | UI Polish | COMPLETED | `c86a4f7` | Toast notifications, skip-link, `prefers-reduced-motion`, theme-aware tooltips/legend, `React.memo`, vendor code-splitting. |
 | 10 | Testing and Quality Assurance | COMPLETED | `1f6c628` | 25/25 Vitest tests, ESLint, code-split build, and security scan passed (`docs/TESTING.md`). Automated browser subagent hit 429 quota while preview ran on `127.0.0.1:4173`. |
 | 11 | Documentation and GitHub | COMPLETED | `707f54c` | Portfolio README, `ARCHITECTURE.md`, `API_DOCUMENTATION.md`, and `PRESENTATION_GUIDE.md` (EN + Roman Urdu). |
-| 12 | Vercel Deployment | IN PROGRESS | current | Added `vercel.json` (Vite build, `dist`, security headers, SPA rewrite). Pending Vercel account authorization / GitHub import at `vercel.com/beenishkashifpk-6573` and live URL verification. |
+| 12 | Vercel Deployment | COMPLETED | current | Deployed and verified live at `https://live-nordic-rail-maritime-traffic.vercel.app/` (HTTP 200, all 7 Vite chunks 200, SPA rewrite 200, security headers, Digitraffic CORS verified). |
 
 ---
 
@@ -70,8 +70,10 @@
 - **Files Modified:** `README.md`, `docs/PROGRESS.md`
 
 ## Chunk 12 — Vercel Deployment
-- **Status:** IN PROGRESS (Awaiting Vercel authorization / project link)
+- **Status:** COMPLETED
 - **Completed Tasks:**
-  - Verified no local Vercel CLI auth or existing `nordradar` Vercel URL exists yet.
-  - Added `vercel.json` configuring Vite build (`npm run build`), `dist` output, SPA rewrite, and security headers.
-- **Pending:** Connect `beenishkashifpk-cloud/live_Nordic_Rail_MaritimeTraffic-Intelligence` in Vercel (`https://vercel.com/beenishkashifpk-6573`) or authenticate `npx vercel login`, then verify live production URL.
+  - Added `vercel.json` (`6584ffb`) configuring Vite build (`npm run build`), `dist` output, SPA rewrite, and security headers.
+  - Connected and deployed to Vercel under `beenishkashifpk-6573` at `https://live-nordic-rail-maritime-traffic.vercel.app/`.
+  - Verified production root (`200 OK`), all 7 hashed JS/CSS chunks (`200 OK`), SPA route rewrite (`/dashboard` -> `200 OK`), security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`), and Digitraffic CORS headers for the production origin.
+  - Updated `README.md` and `docs/PROGRESS.md` with the verified live deployment URL.
+- **Note on Live Browser Screenshots / Automated Browser QA:** Automated browser subagent execution (`flash`) hit a `429` quota limit earlier; interactive UI verification in a real browser (`http://127.0.0.1:4173/` and `https://live-nordic-rail-maritime-traffic.vercel.app/`) and saving screenshots to `docs/screenshots/` remain optional visual checks.

@@ -121,6 +121,27 @@ describe('NordRadar Dashboard — Rail & Maritime Integration (Chunk 5)', () => 
     fireEvent.click(screen.getByRole('tab', { name: /vessels \(2\)/i }));
     expect(screen.getByText('KIARA')).toBeInTheDocument();
     expect(screen.getByText('FI HEL')).toBeInTheDocument();
+    expect(screen.getAllByText(/new telemetry detected/i).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('pauses and resumes automatic polling via header control', async () => {
+    mockApis();
+    render(<App />);
+
+    await waitFor(() => {
+      expect(screen.getByText('#28')).toBeInTheDocument();
+      expect(screen.getByTestId('sea-freshness')).toHaveTextContent('03:00:00Z');
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: /pause automatic polling/i }));
+    expect(screen.getByTestId('connection-status')).toHaveTextContent(/polling paused/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /resume automatic polling/i }));
+    await waitFor(() => {
+      expect(screen.getByTestId('connection-status')).toHaveTextContent(/live polling/i);
+      expect(screen.getByTestId('rail-freshness')).toHaveTextContent('1/2');
+      expect(screen.getByTestId('rail-freshness')).toHaveTextContent(/cached \(no change\)/i);
+    });
   });
 
   it('renders honest empty state when both feeds return empty sets', async () => {
@@ -153,6 +174,7 @@ describe('NordRadar Dashboard — Rail & Maritime Integration (Chunk 5)', () => 
 
     await waitFor(() => {
       expect(screen.getByText('#28')).toBeInTheDocument();
+      expect(screen.getByTestId('sea-freshness')).toHaveTextContent('03:00:00Z');
     });
 
     fireEvent.click(screen.getByRole('button', { name: /switch to light theme/i }));

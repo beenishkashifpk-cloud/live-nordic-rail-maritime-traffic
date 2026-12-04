@@ -1,26 +1,15 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Header from './components/Header.jsx';
 import FreshnessBar from './components/FreshnessBar.jsx';
 import KpiStrip from './components/KpiStrip.jsx';
 import DashboardPanels from './components/DashboardPanels.jsx';
 import RailSummaryPanel from './components/RailSummaryPanel.jsx';
 import SeaSummaryPanel from './components/SeaSummaryPanel.jsx';
+import ActivityFeed from './components/ActivityFeed.jsx';
 import TrafficExplorerTable from './components/TrafficExplorerTable.jsx';
 import Footer from './components/Footer.jsx';
-import {
-  fetchRailwaySnapshot,
-  fetchRunningTrainMetadata,
-} from './services/railwayService.js';
-import { fetchMaritimeSnapshot, fetchVesselMetadata } from './services/maritimeService.js';
+import { useNordRadarData } from './hooks/useNordRadarData.js';
 import { computeMaritimeStats, computeRailwayStats } from './utils/analytics.js';
-import { formatTimeShort } from './utils/formatters.js';
-
-const INITIAL_META = {
-  lastFetch: null,
-  sourceTimestamp: null,
-  pollCount: 0,
-  freshCount: 0,
-};
 
 function getInitialTheme() {
   try {
@@ -35,25 +24,22 @@ function getInitialTheme() {
 export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
 
-  const [trains, setTrains] = useState([]);
-  const [railLoading, setRailLoading] = useState(true);
-  const [railError, setRailError] = useState(null);
-  const [railMeta, setRailMeta] = useState(INITIAL_META);
-
-  const [vessels, setVessels] = useState([]);
-  const [seaLoading, setSeaLoading] = useState(true);
-  const [seaError, setSeaError] = useState(null);
-  const [seaMeta, setSeaMeta] = useState(INITIAL_META);
-
-  const [isRefreshing, setIsRefreshing] = useState(false);
-
-  const railMetadataRef = useRef(null);
-  const railFingerprintRef = useRef(null);
-  const railAbortRef = useRef(null);
-
-  const vesselMetadataRef = useRef(null);
-  const seaFingerprintRef = useRef(null);
-  const seaAbortRef = useRef(null);
+  const {
+    isPolling,
+    isTabHidden,
+    togglePolling,
+    refreshNow,
+    trains,
+    vessels,
+    activityEvents,
+    railMeta,
+    railLoading,
+    railError,
+    seaMeta,
+    seaLoading,
+    seaError,
+    isRefreshing,
+  } = useNordRadarData();
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -64,114 +50,18 @@ export default function App() {
     }
   }, [theme]);
 
-  const runRailwayFetch = useCallback(async () => {
-    railAbortRef.current?.abort();
-    const controller = new AbortController();
-    railAbortRef.current = controller;
-
-    try {
-      if (!railMetadataRef.current) {
-        try {
-          railMetadataRef.current = await fetchRunningTrainMetadata(controller.signal);
-        } catch (metaErr) {
-          if (metaErr?.name === 'AbortError') return;
-        }
-      }
-
-      const snapshot = await fetchRailwaySnapshot({
-        signal: controller.signal,
-        metadataMap: railMetadataRef.current,
-      });
-
-      if (controller.signal.aborted) return;
-
-      const isFresh = snapshot.fingerprint !== railFingerprintRef.current;
-      railFingerprintRef.current = snapshot.fingerprint;
-
-      setTrains(snapshot.trains);
-      setRailError(null);
-      setRailMeta((prev) => ({
-        lastFetch: formatTimeShort(snapshot.fetchedAt),
-        sourceTimestamp: formatTimeShort(snapshot.latestTimestamp),
-        pollCount: prev.pollCount + 1,
-        freshCount: prev.freshCount + (isFresh ? 1 : 0),
-      }));
-    } catch (err) {
-      if (err?.name === 'AbortError') return;
-      setRailError(err?.message || 'Failed to fetch railway feed.');
-    } finally {
-      if (!controller.signal.aborted) {
-        setRailLoading(false);
-      }
-    }
-  }, []);
-
-  const runMaritimeFetch = useCallback(async () => {
-    seaAbortRef.current?.abort();
-    const controller = new AbortController();
-    seaAbortRef.current = controller;
-
-    try {
-      if (!vesselMetadataRef.current) {
-        try {
-          vesselMetadataRef.current = await fetchVesselMetadata(controller.signal);
-        } catch (metaErr) {
-          if (metaErr?.name === 'AbortError') return;
-        }
-      }
-
-      const snapshot = await fetchMaritimeSnapshot({
-        signal: controller.signal,
-        vesselMetaMap: vesselMetadataRef.current,
-      });
-
-      if (controller.signal.aborted) return;
-
-      const isFresh = snapshot.fingerprint !== seaFingerprintRef.current;
-      seaFingerprintRef.current = snapshot.fingerprint;
-
-      setVessels(snapshot.vessels);
-      setSeaError(null);
-      setSeaMeta((prev) => ({
-        lastFetch: formatTimeShort(snapshot.fetchedAt),
-        sourceTimestamp: formatTimeShort(snapshot.latestTimestamp),
-        pollCount: prev.pollCount + 1,
-        freshCount: prev.freshCount + (isFresh ? 1 : 0),
-      }));
-    } catch (err) {
-      if (err?.name === 'AbortError') return;
-      setSeaError(err?.message || 'Failed to fetch maritime AIS feed.');
-    } finally {
-      if (!controller.signal.aborted) {
-        setSeaLoading(false);
-      }
-    }
-  }, []);
-
-  const handleManualRefresh = () => {
-    setIsRefreshing(true);
-    void Promise.allSettled([runRailwayFetch(), runMaritimeFetch()]).finally(() => {
-      setIsRefreshing(false);
-    });
-  };
-
-  useEffect(() => {
-    void runRailwayFetch();
-    void runMaritimeFetch();
-    return () => {
-      railAbortRef.current?.abort();
-      seaAbortRef.current?.abort();
-    };
-  }, [runRailwayFetch, runMaritimeFetch]);
-
   const railStats = useMemo(() => computeRailwayStats(trains), [trains]);
   const seaStats = useMemo(() => computeMaritimeStats(vessels), [vessels]);
 
   const hasAnyError = Boolean(railError || seaError);
-  const connectionState =
-    railError && seaError
+  const isRateLimited =
+    railMeta.lastStatus === 'rate-limit' || seaMeta.lastStatus === 'rate-limit';
+
+  const connectionState = !isPolling
+    ? 'paused'
+    : railError && seaError
       ? 'error'
-      : hasAnyError
+      : hasAnyError || isRateLimited || isTabHidden
         ? 'degraded'
         : trains.length > 0 || vessels.length > 0
           ? 'live'
@@ -185,8 +75,9 @@ export default function App() {
     <div className="dashboard-app">
       <Header
         connectionState={connectionState}
-        isPolling={false}
-        onRefreshNow={handleManualRefresh}
+        isPolling={isPolling}
+        onTogglePolling={togglePolling}
+        onRefreshNow={() => void refreshNow()}
         isRefreshing={isRefreshing}
         theme={theme}
         onToggleTheme={toggleTheme}
@@ -199,7 +90,7 @@ export default function App() {
               {railError && `Railway API alert: ${railError} `}
               {seaError && `Maritime AIS alert: ${seaError}`}
             </span>
-            <button type="button" className="ctrl-btn" onClick={handleManualRefresh}>
+            <button type="button" className="ctrl-btn" onClick={() => void refreshNow()}>
               Retry
             </button>
           </div>
@@ -232,6 +123,7 @@ export default function App() {
           seaAnalyticsSlot={
             <SeaSummaryPanel stats={seaStats} loading={seaLoading} error={seaError} />
           }
+          feedSlot={<ActivityFeed events={activityEvents} />}
           tableSlot={
             <TrafficExplorerTable
               trains={trains}

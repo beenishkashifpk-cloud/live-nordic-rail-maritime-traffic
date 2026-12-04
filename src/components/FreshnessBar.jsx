@@ -1,3 +1,12 @@
+function renderDeltaState(meta) {
+  if (!meta || meta.lastStatus === 'idle') return 'Standby';
+  if (meta.lastStatus === 'fresh') return 'New data';
+  if (meta.lastStatus === 'unchanged') return 'Cached (no change)';
+  if (meta.lastStatus === 'rate-limit') return `429 retry (${meta.backoffSeconds}s)`;
+  if (meta.lastStatus === 'error') return `Retry (${meta.backoffSeconds}s)`;
+  return 'Active';
+}
+
 export default function FreshnessBar({ railMeta, seaMeta }) {
   return (
     <section className="freshness-bar" aria-label="API Data Freshness Indicators">
@@ -19,6 +28,9 @@ export default function FreshnessBar({ railMeta, seaMeta }) {
               {railMeta.freshCount}/{railMeta.pollCount}
             </strong>
           </span>
+          <span className="freshness-metric">
+            State: <strong>{renderDeltaState(railMeta)}</strong>
+          </span>
         </div>
       </div>
 
@@ -39,6 +51,9 @@ export default function FreshnessBar({ railMeta, seaMeta }) {
             <strong className="mono">
               {seaMeta.freshCount}/{seaMeta.pollCount}
             </strong>
+          </span>
+          <span className="freshness-metric">
+            State: <strong>{renderDeltaState(seaMeta)}</strong>
           </span>
         </div>
       </div>

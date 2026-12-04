@@ -889,10 +889,11 @@ button {
   flex-wrap: wrap;
   padding: 6px 10px;
   border-radius: var(--radius-sm);
-  background: rgba(12, 19, 34, 0.88);
+  background: var(--bg-surface);
   border: 1px solid var(--border-strong);
-  color: #e2e8f0;
+  color: var(--text-primary);
   font-size: 11px;
+  box-shadow: var(--shadow-card);
 }
 
 .legend-item {
@@ -989,5 +990,104 @@ button {
 @media (max-width: 1180px) {
   .insights-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Accessibility, Polish & Toasts */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--accent-rail);
+  color: #060a13;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  z-index: 100;
+}
+
+.skip-link:focus {
+  left: 12px;
+  top: 12px;
+}
+
+.kpi-card,
+.panel-card,
+.freshness-card {
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.kpi-card:hover {
+  border-color: var(--border-strong);
+}
+
+.toast-stack {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 900;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+}
+
+.toast-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-size: 12px;
+  color: var(--text-primary);
+  animation: toast-in 0.18s ease-out;
+}
+
+.toast-item--warn {
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+.toast-close {
+  border: none;
+  background: transparent;
+  padding: 2px;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.toast-close:hover {
+  color: var(--text-primary);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status-dot--pulse,
+  .skeleton,
+  .toast-item {
+    animation: none;
+  }
+
+  .breakdown-fill,
+  .ctrl-btn,
+  .map-chip,
+  .kpi-card,
+  .panel-card {
+    transition: none;
   }
 }

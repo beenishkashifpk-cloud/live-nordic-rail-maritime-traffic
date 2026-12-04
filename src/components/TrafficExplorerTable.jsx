@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { formatSpeedKmh, formatSpeedKnots, formatTimeShort } from '../utils/formatters.js';
 
-export default function TrafficExplorerTable({
+function TrafficExplorerTable({
   trains = [],
   vessels = [],
   railLoading = false,
@@ -170,3 +170,5 @@ export default function TrafficExplorerTable({
     </div>
   );
 }
+
+export default memo(TrafficExplorerTable);

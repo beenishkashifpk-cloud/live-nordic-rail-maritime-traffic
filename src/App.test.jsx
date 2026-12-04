@@ -158,6 +158,7 @@ describe('NordRadar Dashboard — Rail & Maritime Integration (Chunk 5)', () => 
 
     fireEvent.click(screen.getByRole('button', { name: /pause automatic polling/i }));
     expect(screen.getByTestId('connection-status')).toHaveTextContent(/polling paused/i);
+    expect(screen.getByText(/automatic polling paused\./i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /resume automatic polling/i }));
     await waitFor(() => {
@@ -165,6 +166,7 @@ describe('NordRadar Dashboard — Rail & Maritime Integration (Chunk 5)', () => 
       expect(screen.getByTestId('rail-freshness')).toHaveTextContent('1/2');
       expect(screen.getByTestId('rail-freshness')).toHaveTextContent(/cached \(no change\)/i);
     });
+    expect(screen.getByRole('link', { name: /skip to dashboard content/i })).toBeInTheDocument();
   });
 
   it('renders honest empty state when both feeds return empty sets', async () => {

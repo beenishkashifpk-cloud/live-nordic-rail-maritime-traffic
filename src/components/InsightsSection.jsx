@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Globe2, Sparkles } from 'lucide-react';
 import {
   Bar,
@@ -10,7 +11,7 @@ import {
   YAxis,
 } from 'recharts';
 
-export default function InsightsSection({ regionalActivity = [], insights = [], loading = false }) {
+function InsightsSection({ regionalActivity = [], insights = [], loading = false }) {
   return (
     <section className="insights-grid" aria-label="Geographic Activity and Operational Insights">
       <article className="panel-card">
@@ -44,16 +45,16 @@ export default function InsightsSection({ regionalActivity = [], insights = [], 
                   <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: '#94a3b8' }} axisLine={false} tickLine={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#0c1322',
-                      borderColor: 'rgba(148,163,184,0.28)',
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-strong)',
                       borderRadius: '8px',
                       fontSize: '12px',
-                      color: '#f1f5f9',
+                      color: 'var(--text-primary)',
                     }}
                   />
                   <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <Bar dataKey="trains" name="Trains" fill="#38bdf8" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="vessels" name="Vessels" fill="#2dd4bf" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="trains" name="Trains" fill="var(--accent-rail)" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="vessels" name="Vessels" fill="var(--accent-sea)" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -89,3 +90,5 @@ export default function InsightsSection({ regionalActivity = [], insights = [], 
     </section>
   );
 }
+
+export default memo(InsightsSection);

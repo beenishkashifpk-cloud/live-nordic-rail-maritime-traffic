@@ -78,7 +78,9 @@ export function useLivePolling({
         const fetchClock = formatTimeShort(snapshot.fetchedAt || new Date().toISOString());
         const sourceClock = formatTimeShort(snapshot.latestTimestamp);
 
-        onSuccessRef.current?.(snapshot, { isFresh });
+        if (isFresh) {
+          onSuccessRef.current?.(snapshot, { isFresh });
+        }
         setError(null);
         setLoading(false);
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Header from './components/Header.jsx';
 import FreshnessBar from './components/FreshnessBar.jsx';
 import KpiStrip from './components/KpiStrip.jsx';
@@ -9,6 +9,7 @@ import SeaSummaryPanel from './components/SeaSummaryPanel.jsx';
 import InsightsSection from './components/InsightsSection.jsx';
 import ActivityFeed from './components/ActivityFeed.jsx';
 import TrafficExplorerTable from './components/TrafficExplorerTable.jsx';
+import ToastStack from './components/ToastStack.jsx';
 import Footer from './components/Footer.jsx';
 import { useNordRadarData } from './hooks/useNordRadarData.js';
 import {
@@ -30,6 +31,8 @@ function getInitialTheme() {
 
 export default function App() {
   const [theme, setTheme] = useState(getInitialTheme);
+  const [toasts, setToasts] = useState([]);
+  const toastTimersRef = useRef(new Map());
 
   const {
     isPolling,
@@ -57,6 +60,38 @@ export default function App() {
     }
   }, [theme]);
 
+  useEffect(() => {
+    const timers = toastTimersRef.current;
+    return () => {
+      for (const id of timers.values()) {
+        clearTimeout(id);
+      }
+      timers.clear();
+    };
+  }, []);
+
+  const dismissToast = useCallback((id) => {
+    const timer = toastTimersRef.current.get(id);
+    if (timer) {
+      clearTimeout(timer);
+      toastTimersRef.current.delete(id);
+    }
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const pushToast = useCallback(
+    (message, tone = 'info') => {
+      const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      setToasts((prev) => [{ id, message, tone }, ...prev].slice(0, 3));
+      const timer = setTimeout(() => {
+        toastTimersRef.current.delete(id);
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, 4000);
+      toastTimersRef.current.set(id, timer);
+    },
+    []
+  );
+
   const railStats = useMemo(() => computeRailwayStats(trains), [trains]);
   const seaStats = useMemo(() => computeMaritimeStats(vessels), [vessels]);
   const regionalActivity = useMemo(
@@ -82,30 +117,52 @@ export default function App() {
           ? 'live'
           : 'standby';
 
-  const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const handleToggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === 'dark' ? 'light' : 'dark';
+      return next;
+    });
+  };
+
+  const handleTogglePolling = () => {
+    const nextPaused = isPolling;
+    togglePolling();
+    pushToast(
+      nextPaused ? 'Automatic polling paused.' : 'Automatic live polling resumed.',
+      nextPaused ? 'warn' : 'info'
+    );
+  };
+
+  const handleManualRefresh = () => {
+    void refreshNow().then(() => {
+      pushToast('Synchronized railway & maritime feeds.', 'info');
+    });
   };
 
   return (
     <div className="dashboard-app">
+      <a href="#main-content" className="skip-link">
+        Skip to dashboard content
+      </a>
+
       <Header
         connectionState={connectionState}
         isPolling={isPolling}
-        onTogglePolling={togglePolling}
-        onRefreshNow={() => void refreshNow()}
+        onTogglePolling={handleTogglePolling}
+        onRefreshNow={handleManualRefresh}
         isRefreshing={isRefreshing}
         theme={theme}
-        onToggleTheme={toggleTheme}
+        onToggleTheme={handleToggleTheme}
       />
 
-      <main className="dashboard-container">
+      <main id="main-content" className="dashboard-container">
         {hasAnyError && (
           <div className="alert-banner" role="alert">
             <span>
               {railError && `Railway API alert: ${railError} `}
               {seaError && `Maritime AIS alert: ${seaError}`}
             </span>
-            <button type="button" className="ctrl-btn" onClick={() => void refreshNow()}>
+            <button type="button" className="ctrl-btn" onClick={handleManualRefresh}>
               Retry
             </button>
           </div>
@@ -167,6 +224,7 @@ export default function App() {
         />
       </main>
 
+      <ToastStack toasts={toasts} onDismiss={dismissToast} />
       <Footer />
     </div>
   );

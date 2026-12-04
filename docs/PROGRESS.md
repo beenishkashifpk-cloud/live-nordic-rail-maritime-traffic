@@ -9,9 +9,9 @@
 | 5 | Maritime Integration | COMPLETED | `8ea815b` | AIS locations + vessel metadata, shipType/navStat decoding, `SeaSummaryPanel`, `TrafficExplorerTable`, 15 tests pass. |
 | 6 | Live Polling | COMPLETED | `be3aa03` | `setInterval`/`setTimeout`/`AbortController` poller, freshness diffing, HTTP 429 backoff, visibility pause, `ActivityFeed`, 20 tests pass. |
 | 7 | Interactive Map | COMPLETED | `2f9d10c` | Leaflet `CircleMarker` layers, train & vessel popups, layer/moving filters, dark CARTO / light OSM tiles, 22 tests pass. |
-| 8 | Analytics | COMPLETED | current | Recharts speed histograms, regional corridor chart, live computed telemetry insights, 23 tests pass. |
-| 9 | UI Polish | NOT STARTED | — | Animations, accessibility, light/dark theme, code-splitting performance improvements. |
-| 10 | Testing and Quality Assurance | NOT STARTED | — | Vitest + RTL suite, ESLint, production build, real browser verification. |
+| 8 | Analytics | COMPLETED | `57eb0bc` | Recharts speed histograms, regional corridor chart, live computed telemetry insights, 23 tests pass. |
+| 9 | UI Polish | COMPLETED | current | Toast notifications, skip-link, `prefers-reduced-motion`, theme-aware tooltips/legend, `React.memo`, vendor code-splitting. |
+| 10 | Testing and Quality Assurance | NOT STARTED | — | Vitest + RTL suite, ESLint, production build, real browser verification, `docs/TESTING.md`. |
 | 11 | Documentation and GitHub | NOT STARTED | — | Professional README, screenshots, architecture & presentation guide. |
 | 12 | Vercel Deployment | NOT STARTED | — | Connect repo to Vercel, configure build, verify live production URL. |
 
@@ -39,16 +39,19 @@
 - **Status:** COMPLETED (`2f9d10c`)
 
 ## Chunk 8 — Analytics
+- **Status:** COMPLETED (`57eb0bc`)
+
+## Chunk 9 — UI Polish
 - **Status:** COMPLETED
 - **Completed Tasks:**
-  - Added Recharts `BarChart` visualizations for Railway speed bands (`km/h`) in `src/components/RailSummaryPanel.jsx` and Maritime SOG bands (`knots`) in `src/components/SeaSummaryPanel.jsx`.
-  - Added `classifyNordicZone`, `computeRegionalActivity`, and `buildTrafficInsights` in `src/utils/analytics.js`.
-  - Created `src/components/InsightsSection.jsx` combining a grouped Recharts regional corridor activity chart and live computed operational insights.
-  - Added `ResizeObserver` polyfill in `src/test/setup.js`, configured `pool: 'vmThreads'` in `vite.config.js`, and added `src/utils/analytics.test.js`.
-- **Files Created:** `src/components/InsightsSection.jsx`, `src/utils/analytics.test.js`
-- **Files Modified:** `src/components/RailSummaryPanel.jsx`, `src/components/SeaSummaryPanel.jsx`, `src/components/DashboardPanels.jsx`, `src/utils/analytics.js`, `src/styles/global.css`, `src/App.jsx`, `src/App.test.jsx`, `src/test/setup.js`, `vite.config.js`, `docs/PROGRESS.md`
+  - Created `src/components/ToastStack.jsx` and wired accessible notifications for pause/resume/refresh with cleanup timers in `src/App.jsx`.
+  - Added skip-to-content link, `prefers-reduced-motion` media query, SVG favicon in `index.html`, and CSS-variable theme-aware Recharts tooltips and Leaflet map legend.
+  - Optimized re-renders via `React.memo` on heavy chart/map/table components and skipped state overwrite on cached/unchanged responses in `src/hooks/useLivePolling.js`.
+  - Configured Vite `rolldownOptions.output.manualChunks` in `vite.config.js` splitting `vendor-react`, `vendor-leaflet`, and `vendor-recharts` cleanly under 500 kB.
+- **Files Created:** `src/components/ToastStack.jsx`
+- **Files Modified:** `index.html`, `src/App.jsx`, `src/App.test.jsx`, `src/components/InsightsSection.jsx`, `src/components/RailSummaryPanel.jsx`, `src/components/SeaSummaryPanel.jsx`, `src/components/TrafficExplorerTable.jsx`, `src/components/TrafficMap.jsx`, `src/hooks/useLivePolling.js`, `src/styles/global.css`, `vite.config.js`, `docs/PROGRESS.md`
 - **Tests Executed:**
   - `npm test` (`vitest run`): 6 test files, 23 tests passed.
   - `npm run lint` (`eslint .`): 0 errors, 0 warnings.
-  - `npm run build` (`vite build`): production bundle built cleanly.
-- **Next Chunk:** Chunk 9 — UI Polish.
+  - `npm run build` (`vite build`): clean code-split build in 9.42s (`index` 50.4 kB, `vendor-leaflet` 164.5 kB, `vendor-react` 217.9 kB, `vendor-recharts` 430.1 kB).
+- **Next Chunk:** Chunk 10 — Testing and Quality Assurance.

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   Bar,
   BarChart,
@@ -8,7 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 
-export default function SeaSummaryPanel({ stats, loading = false, error = null }) {
+function SeaSummaryPanel({ stats, loading = false, error = null }) {
   if (loading) {
     return (
       <div className="summary-skeleton-stack" aria-label="Loading maritime analytics">
@@ -70,14 +71,14 @@ export default function SeaSummaryPanel({ stats, loading = false, error = null }
               <Tooltip
                 cursor={{ fill: 'rgba(45,212,191,0.08)' }}
                 contentStyle={{
-                  backgroundColor: '#0c1322',
-                  borderColor: 'rgba(148,163,184,0.28)',
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-strong)',
                   borderRadius: '8px',
                   fontSize: '12px',
-                  color: '#f1f5f9',
+                  color: 'var(--text-primary)',
                 }}
               />
-              <Bar dataKey="count" name="Vessels" fill="#2dd4bf" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="count" name="Vessels" fill="var(--accent-sea)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -102,3 +103,5 @@ export default function SeaSummaryPanel({ stats, loading = false, error = null }
     </div>
   );
 }
+
+export default memo(SeaSummaryPanel);

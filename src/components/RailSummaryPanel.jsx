@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   Bar,
   BarChart,
@@ -8,7 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 
-export default function RailSummaryPanel({ stats, loading = false, error = null }) {
+function RailSummaryPanel({ stats, loading = false, error = null }) {
   if (loading) {
     return (
       <div className="summary-skeleton-stack" aria-label="Loading railway analytics">
@@ -72,14 +73,14 @@ export default function RailSummaryPanel({ stats, loading = false, error = null 
               <Tooltip
                 cursor={{ fill: 'rgba(56,189,248,0.08)' }}
                 contentStyle={{
-                  backgroundColor: '#0c1322',
-                  borderColor: 'rgba(148,163,184,0.28)',
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-strong)',
                   borderRadius: '8px',
                   fontSize: '12px',
-                  color: '#f1f5f9',
+                  color: 'var(--text-primary)',
                 }}
               />
-              <Bar dataKey="count" name="Trains" fill="#38bdf8" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="count" name="Trains" fill="var(--accent-rail)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -104,3 +105,5 @@ export default function RailSummaryPanel({ stats, loading = false, error = null 
     </div>
   );
 }
+
+export default memo(RailSummaryPanel);

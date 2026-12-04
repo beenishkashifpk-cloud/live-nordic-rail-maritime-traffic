@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { CircleMarker, MapContainer, Popup, TileLayer, useMap } from 'react-leaflet';
 import 'leaflet/dist/leaflet.css';
 import { formatSpeedKmh, formatSpeedKnots, formatTimeShort, isValidCoordinate } from '../utils/formatters.js';
@@ -25,7 +25,7 @@ function FlyToPresetButton({ preset, active, onSelect }) {
   );
 }
 
-export default function TrafficMap({
+function TrafficMap({
   trains = [],
   vessels = [],
   theme = 'dark',
@@ -197,3 +197,5 @@ export default function TrafficMap({
     </div>
   );
 }
+
+export default memo(TrafficMap);

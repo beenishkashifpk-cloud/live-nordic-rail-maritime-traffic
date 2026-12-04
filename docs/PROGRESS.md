@@ -3,8 +3,8 @@
 | Chunk | Title | Status | Commit | Notes |
 |---|---|---|---|---|
 | 1 | Existing Project and API Audit | COMPLETED | `28d181d` | Repo inspected, Digitraffic REST + GraphQL + AIS + tile providers verified live. |
-| 2 | Project Foundation | COMPLETED | current | Vite 8 + React 19 + Leaflet + Recharts + Lucide + Vitest + ESLint verified. |
-| 3 | Professional Dashboard UI | NOT STARTED | — | Control-room layout, header, KPI cards, responsive CSS, theme toggle. |
+| 2 | Project Foundation | COMPLETED | `b9e8bab` | Vite 8 + React 19 + Leaflet + Recharts + Lucide + Vitest + ESLint verified. |
+| 3 | Professional Dashboard UI | COMPLETED | current | Header, FreshnessBar, KpiStrip, DashboardPanels, Footer, dark/light theme, 4 UI tests pass. |
 | 4 | Railway Integration | NOT STARTED | — | `train-locations/latest/` + GraphQL enrichment + stats + states. |
 | 5 | Maritime Integration | NOT STARTED | — | `ais/v1/locations` + `ais/v1/vessels` + stats + update indicators. |
 | 6 | Live Polling | NOT STARTED | — | `setInterval` / `setTimeout` / `AbortController`, freshness detection, backoff, visibility pause. |
@@ -20,23 +20,25 @@
 ## Chunk 1 — Existing Project and API Audit
 - **Status:** COMPLETED
 - **Commit:** `28d181d` (pushed to `origin/main`)
-- **Completed Tasks:**
-  - Inspected GitHub repository `beenishkashifpk-cloud/live_Nordic_Rail_MaritimeTraffic-Intelligence` (branch `main`, initial commit `a5ef359`).
-  - Verified Digitraffic Railway REST, GraphQL, and Maritime AIS endpoints, headers, CORS preflight, and live freshness.
-  - Verified CARTO dark and OpenStreetMap tile endpoints.
-  - Documented verified fields, rate-limit budget (~22 req/min), and technical risks in `docs/API_FEASIBILITY.md`.
 
 ## Chunk 2 — Project Foundation
 - **Status:** COMPLETED
+- **Commit:** `b9e8bab` (pushed to `origin/main`)
+
+## Chunk 3 — Professional Dashboard UI
+- **Status:** COMPLETED
 - **Completed Tasks:**
-  - Configured `.gitignore`, `package.json`, `vite.config.js`, `eslint.config.js`, and `index.html`.
-  - Installed dependencies (`react@19.3.1`, `react-dom@19.3.1`, `leaflet@1.9.4`, `react-leaflet@5.0.0`, `recharts@3.11.3`, `lucide-react@1.87.0`, `vite@8.4.1`, `vitest@5.1.2`, `@testing-library/react@16.3.3`, `eslint@10.16.0`).
-  - Created folder structure (`src/services`, `src/hooks`, `src/utils`, `src/components`, `src/styles`, `src/test`).
-  - Created `src/styles/tokens.css`, `src/styles/global.css`, `src/main.jsx`, `src/App.jsx`, `src/App.test.jsx`, `src/test/setup.js`.
-- **Files Created:** `.gitignore`, `package.json`, `package-lock.json`, `vite.config.js`, `eslint.config.js`, `index.html`, `src/main.jsx`, `src/App.jsx`, `src/App.test.jsx`, `src/test/setup.js`, `src/styles/tokens.css`, `src/styles/global.css`, folder `.gitkeep` files.
-- **Files Modified:** `docs/PROGRESS.md`
+  - Built dark control-room design tokens (`src/styles/tokens.css`) and responsive CSS (`src/styles/global.css`) supporting both `dark` and `light` themes.
+  - Created `Header.jsx` (brand mark, live/standby/paused/error status pill, pause/resume, manual refresh, theme toggle).
+  - Created `FreshnessBar.jsx` (distinct Railway ~3s poll / 5s cache vs. Maritime ~60s poll / 60s cache telemetry clocks).
+  - Created `KpiStrip.jsx` (5 KPI cards with loading skeleton states).
+  - Created `DashboardPanels.jsx` (map, railway analytics, maritime analytics, activity feed, and tracked units explorer layout slots).
+  - Created `Footer.jsx` with mandatory `Source: Fintraffic / digitraffic.fi, license CC 4.0 BY` and OpenStreetMap/CARTO tile credits.
+- **Files Created:** `src/components/Header.jsx`, `src/components/FreshnessBar.jsx`, `src/components/KpiStrip.jsx`, `src/components/DashboardPanels.jsx`, `src/components/Footer.jsx`
+- **Files Modified:** `src/styles/tokens.css`, `src/styles/global.css`, `src/App.jsx`, `src/App.test.jsx`, `vite.config.js`, `docs/PROGRESS.md`
+- **Files Removed:** `src/components/.gitkeep`
 - **Tests Executed:**
-  - `npm test` (`vitest run`): 1 test file, 1 test passed.
+  - `npm test` (`vitest run`): 1 test file, 4 tests passed.
   - `npm run lint` (`eslint .`): 0 errors, 0 warnings.
-  - `npm run build` (`vite build`): production bundle built in 1.67s.
-- **Next Chunk:** Chunk 3 — Professional Dashboard UI.
+  - `npm run build` (`vite build`): production bundle built in 10.69s.
+- **Next Chunk:** Chunk 4 — Railway Integration.

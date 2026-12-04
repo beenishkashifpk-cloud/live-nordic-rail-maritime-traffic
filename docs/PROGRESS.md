@@ -11,8 +11,8 @@
 | 7 | Interactive Map | COMPLETED | `2f9d10c` | Leaflet `CircleMarker` layers, train & vessel popups, layer/moving filters, dark CARTO / light OSM tiles, 22 tests pass. |
 | 8 | Analytics | COMPLETED | `57eb0bc` | Recharts speed histograms, regional corridor chart, live computed telemetry insights, 23 tests pass. |
 | 9 | UI Polish | COMPLETED | `c86a4f7` | Toast notifications, skip-link, `prefers-reduced-motion`, theme-aware tooltips/legend, `React.memo`, vendor code-splitting. |
-| 10 | Testing and Quality Assurance | COMPLETED | current | 25/25 Vitest tests, ESLint, code-split build, and security scan passed (`docs/TESTING.md`). Automated browser subagent hit 429 quota while preview ran on `127.0.0.1:4173`. |
-| 11 | Documentation and GitHub | NOT STARTED | — | Professional README, architecture docs, API reference, presentation guide (English + Roman Urdu). |
+| 10 | Testing and Quality Assurance | COMPLETED | `1f6c628` | 25/25 Vitest tests, ESLint, code-split build, and security scan passed (`docs/TESTING.md`). Automated browser subagent hit 429 quota while preview ran on `127.0.0.1:4173`. |
+| 11 | Documentation and GitHub | COMPLETED | current | Portfolio README, `ARCHITECTURE.md`, `API_DOCUMENTATION.md`, and `PRESENTATION_GUIDE.md` (EN + Roman Urdu). |
 | 12 | Vercel Deployment | NOT STARTED | — | Connect repo to Vercel, configure build, verify live production URL. |
 
 ---
@@ -55,3 +55,17 @@
   - `npm run lint` (`eslint .`): 0 errors, 0 warnings.
   - `npm run build` (`vite build`): clean code-split build in 9.42s (`index` 50.4 kB, `vendor-leaflet` 164.5 kB, `vendor-react` 217.9 kB, `vendor-recharts` 430.1 kB).
 - **Next Chunk:** Chunk 10 — Testing and Quality Assurance.
+
+## Chunk 10 — Testing and Quality Assurance
+- **Status:** COMPLETED (`1f6c628`)
+- **Completed Tasks:**
+  - Expanded QA tests (`TrafficExplorerTable.test.jsx` + empty/500 API error tests in `railwayService.test.js`).
+  - Verified 25/25 Vitest tests across 7 files, 0 ESLint errors, clean production build, and zero tracked secrets (`docs/TESTING.md`).
+
+## Chunk 11 — Documentation and GitHub
+- **Status:** COMPLETED
+- **Completed Tasks:**
+  - Authored portfolio `README.md`, `docs/ARCHITECTURE.md`, `docs/API_DOCUMENTATION.md`, and `docs/PRESENTATION_GUIDE.md` (English + Roman Urdu viva prep).
+- **Files Created:** `docs/ARCHITECTURE.md`, `docs/API_DOCUMENTATION.md`, `docs/PRESENTATION_GUIDE.md`
+- **Files Modified:** `README.md`, `docs/PROGRESS.md`
+- **Next Chunk:** Chunk 12 — Vercel Deployment.

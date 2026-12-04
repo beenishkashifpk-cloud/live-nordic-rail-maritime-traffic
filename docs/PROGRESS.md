@@ -5,8 +5,8 @@
 | 1 | Existing Project and API Audit | COMPLETED | `28d181d` | Repo inspected, Digitraffic REST + GraphQL + AIS + tile providers verified live. |
 | 2 | Project Foundation | COMPLETED | `b9e8bab` | Vite 8 + React 19 + Leaflet + Recharts + Lucide + Vitest + ESLint verified. |
 | 3 | Professional Dashboard UI | COMPLETED | `0018b92` | Header, FreshnessBar, KpiStrip, DashboardPanels, Footer, dark/light theme, 4 UI tests pass. |
-| 4 | Railway Integration | COMPLETED | current | Digitraffic client, train GPS + GraphQL metadata enrichment, railway stats, error/empty/loading states, 11 tests pass. |
-| 5 | Maritime Integration | NOT STARTED | — | `ais/v1/locations` + `ais/v1/vessels` + stats + update indicators. |
+| 4 | Railway Integration | COMPLETED | `cb8b410` | Digitraffic client, train GPS + GraphQL enrichment, railway stats, error/empty/loading states, 11 tests pass. |
+| 5 | Maritime Integration | COMPLETED | current | AIS locations + vessel metadata, shipType/navStat decoding, `SeaSummaryPanel`, `TrafficExplorerTable`, 15 tests pass. |
 | 6 | Live Polling | NOT STARTED | — | `setInterval` / `setTimeout` / `AbortController`, freshness detection, backoff, visibility pause. |
 | 7 | Interactive Map | NOT STARTED | — | Leaflet map, train & vessel markers, popups, filters, smooth updates. |
 | 8 | Analytics | NOT STARTED | — | Recharts speed & category charts, live activity feed, data tables. |
@@ -27,18 +27,22 @@
 - **Status:** COMPLETED (`0018b92`)
 
 ## Chunk 4 — Railway Integration
+- **Status:** COMPLETED (`cb8b410`)
+
+## Chunk 5 — Maritime Integration
 - **Status:** COMPLETED
 - **Completed Tasks:**
-  - Created `src/services/digitrafficClient.js` with `Digitraffic-User: NordRadar/1.0`, `AbortController` timeout/cancellation, typed `ApiError`, and HTTP 429 `Retry-After` parsing.
-  - Created `src/services/railwayService.js` fetching `train-locations/latest/` and enriching with `v2/graphql/graphql` (`currentlyRunningTrains` metadata) plus deterministic freshness fingerprinting.
-  - Created `src/utils/formatters.js` and `src/utils/analytics.js` (`computeRailwayStats` for moving/stopped counts, average & peak speeds, category breakdown, speed bands).
-  - Created `src/components/RailSummaryPanel.jsx` and `src/components/RailUnitsTable.jsx` and wired initial live railway fetch + manual refresh + error/empty/loading states into `src/App.jsx`.
-  - Added 6 service/analytics unit tests in `src/services/railwayService.test.js` and updated `src/App.test.jsx` to 5 integration tests.
-- **Files Created:** `src/services/digitrafficClient.js`, `src/services/railwayService.js`, `src/services/railwayService.test.js`, `src/utils/formatters.js`, `src/utils/analytics.js`, `src/components/RailSummaryPanel.jsx`, `src/components/RailUnitsTable.jsx`
-- **Files Modified:** `src/App.jsx`, `src/App.test.jsx`, `src/styles/global.css`, `docs/PROGRESS.md`
-- **Files Removed:** `src/services/.gitkeep`, `src/utils/.gitkeep`
+  - Created `src/utils/shipTypes.js` to decode AIS `shipType` groups and `navStat` navigation statuses.
+  - Created `src/services/maritimeService.js` to fetch `ais/v1/locations?from=...` and `ais/v1/vessels`, handle `heading === 511` fallback to `cog`, filter invalid coordinates, and compute sea freshness fingerprints.
+  - Extended `src/utils/analytics.js` (`computeMaritimeStats`) and `src/utils/formatters.js` (`formatSpeedKnots`).
+  - Created `src/components/SeaSummaryPanel.jsx` and replaced `RailUnitsTable.jsx` with tabbed/searchable `src/components/TrafficExplorerTable.jsx`.
+  - Wired Maritime KPIs, `FreshnessBar`, and error/degraded states into `src/App.jsx`.
+  - Added 4 maritime unit tests (`src/services/maritimeService.test.js`) and updated `src/App.test.jsx`.
+- **Files Created:** `src/utils/shipTypes.js`, `src/services/maritimeService.js`, `src/services/maritimeService.test.js`, `src/components/SeaSummaryPanel.jsx`, `src/components/TrafficExplorerTable.jsx`
+- **Files Modified:** `src/utils/analytics.js`, `src/utils/formatters.js`, `src/styles/global.css`, `src/App.jsx`, `src/App.test.jsx`, `docs/PROGRESS.md`
+- **Files Removed:** `src/components/RailUnitsTable.jsx`
 - **Tests Executed:**
-  - `npm test` (`vitest run`): 2 test files, 11 tests passed.
+  - `npm test` (`vitest run`): 3 test files, 15 tests passed.
   - `npm run lint` (`eslint .`): 0 errors, 0 warnings.
-  - `npm run build` (`vite build`): production bundle built in 12.38s.
-- **Next Chunk:** Chunk 5 — Maritime Integration.
+  - `npm run build` (`vite build`): production bundle built in 6.47s.
+- **Next Chunk:** Chunk 6 — Live Polling.

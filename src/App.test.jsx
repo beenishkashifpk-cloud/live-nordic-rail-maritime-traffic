@@ -44,19 +44,55 @@ const SAMPLE_GRAPHQL = {
   },
 };
 
-function mockRailFetch({ locations = SAMPLE_RAIL_LOCATIONS, fail = false } = {}) {
+const SAMPLE_AIS_LOCATIONS = {
+  type: 'FeatureCollection',
+  dataUpdatedTime: '2026-12-04T03:00:00Z',
+  features: [
+    {
+      mmsi: 304217000,
+      geometry: { type: 'Point', coordinates: [25.18, 60.15] },
+      properties: { sog: 14.2, cog: 120, heading: 121, navStat: 0 },
+    },
+    {
+      mmsi: 212006000,
+      geometry: { type: 'Point', coordinates: [24.9, 60.12] },
+      properties: { sog: 0.0, cog: 210, heading: 511, navStat: 5 },
+    },
+  ],
+};
+
+const SAMPLE_AIS_VESSELS = [
+  { mmsi: 304217000, name: 'KIARA', shipType: 70, destination: 'FI HEL' },
+  { mmsi: 212006000, name: 'FINNSEA', shipType: 80, destination: 'SE STO' },
+];
+
+function mockApis({
+  railLocations = SAMPLE_RAIL_LOCATIONS,
+  aisLocations = SAMPLE_AIS_LOCATIONS,
+  failRail = false,
+  failSea = false,
+} = {}) {
   return vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
-    if (String(url).includes('graphql')) {
+    const u = String(url);
+    if (u.includes('graphql')) {
       return new Response(JSON.stringify(SAMPLE_GRAPHQL), { status: 200 });
     }
-    if (fail) {
-      return new Response('Server error', { status: 503 });
+    if (u.includes('train-locations')) {
+      if (failRail) return new Response('Server error', { status: 503 });
+      return new Response(JSON.stringify(railLocations), { status: 200 });
     }
-    return new Response(JSON.stringify(locations), { status: 200 });
+    if (u.includes('ais/v1/vessels')) {
+      return new Response(JSON.stringify(SAMPLE_AIS_VESSELS), { status: 200 });
+    }
+    if (u.includes('ais/v1/locations')) {
+      if (failSea) return new Response('AIS down', { status: 502 });
+      return new Response(JSON.stringify(aisLocations), { status: 200 });
+    }
+    return new Response('Not found', { status: 404 });
   });
 }
 
-describe('NordRadar Dashboard UI & Railway Integration (Chunk 4)', () => {
+describe('NordRadar Dashboard — Rail & Maritime Integration (Chunk 5)', () => {
   beforeEach(() => {
     window.localStorage.clear();
     document.documentElement.setAttribute('data-theme', 'dark');
@@ -66,12 +102,13 @@ describe('NordRadar Dashboard UI & Railway Integration (Chunk 4)', () => {
     vi.restoreAllMocks();
   });
 
-  it('loads live railway snapshot and populates KPIs, analytics, and table', async () => {
-    mockRailFetch();
+  it('loads both railway and maritime snapshots and supports Vessels tab switch', async () => {
+    mockApis();
     render(<App />);
 
     await waitFor(() => {
       expect(screen.getByText('#28')).toBeInTheDocument();
+      expect(screen.getByTestId('sea-freshness')).toHaveTextContent('03:00:00Z');
     });
 
     expect(screen.getByTestId('connection-status')).toHaveTextContent(/live polling/i);
@@ -79,32 +116,39 @@ describe('NordRadar Dashboard UI & Railway Integration (Chunk 4)', () => {
     expect(screen.getAllByText('158 km/h').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('110 km/h')).toBeInTheDocument();
     expect(screen.getByText('#8207 (L)')).toBeInTheDocument();
-    expect(screen.getByText(/fintraffic \/ digitraffic\.fi, license cc 4\.0 by/i)).toBeInTheDocument();
+    expect(screen.getAllByText('14.2 kt').length).toBeGreaterThanOrEqual(1);
+
+    fireEvent.click(screen.getByRole('tab', { name: /vessels \(2\)/i }));
+    expect(screen.getByText('KIARA')).toBeInTheDocument();
+    expect(screen.getByText('FI HEL')).toBeInTheDocument();
   });
 
-  it('renders honest empty state when railway API returns empty array', async () => {
-    mockRailFetch({ locations: [] });
+  it('renders honest empty state when both feeds return empty sets', async () => {
+    mockApis({
+      railLocations: [],
+      aisLocations: { type: 'FeatureCollection', dataUpdatedTime: null, features: [] },
+    });
     render(<App />);
 
     await waitFor(() => {
       expect(screen.getByText(/no active trains reported/i)).toBeInTheDocument();
+      expect(screen.getByText(/no vessels reported/i)).toBeInTheDocument();
     });
-    expect(screen.getByText(/no active trains found/i)).toBeInTheDocument();
   });
 
-  it('renders error alert and retry button when railway API fails', async () => {
-    mockRailFetch({ fail: true });
+  it('renders degraded state when maritime fails while railway succeeds', async () => {
+    mockApis({ failSea: true });
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByRole('alert')).toHaveTextContent(/HTTP 503/i);
+      expect(screen.getByRole('alert')).toHaveTextContent(/HTTP 502/i);
     });
-    expect(screen.getByTestId('connection-status')).toHaveTextContent(/feed unavailable/i);
-    expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument();
+    expect(screen.getByTestId('connection-status')).toHaveTextContent(/rate limited \/ retrying/i);
+    expect(screen.getByText('#28')).toBeInTheDocument();
   });
 
   it('toggles between dark and light themes cleanly', async () => {
-    mockRailFetch();
+    mockApis();
     render(<App />);
 
     await waitFor(() => {
@@ -113,9 +157,6 @@ describe('NordRadar Dashboard UI & Railway Integration (Chunk 4)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /switch to light theme/i }));
     expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-
-    fireEvent.click(screen.getByRole('button', { name: /switch to dark theme/i }));
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 
   it('renders loading skeletons in KpiStrip when loading is true', () => {

@@ -23,6 +23,11 @@ export function formatSpeedKmh(speed) {
   return `${Math.round(speed)} km/h`;
 }
 
+export function formatSpeedKnots(sog) {
+  if (typeof sog !== 'number' || !Number.isFinite(sog)) return '—';
+  return `${sog.toFixed(1)} kt`;
+}
+
 export function parseRetryAfterMs(headerValue) {
   if (!headerValue) return null;
   const seconds = Number(headerValue);

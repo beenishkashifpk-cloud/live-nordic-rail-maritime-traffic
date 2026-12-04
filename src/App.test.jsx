@@ -1,4 +1,13 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+
+vi.mock('react-leaflet', () => ({
+  MapContainer: ({ children }) => <div data-testid="mock-leaflet-map">{children}</div>,
+  TileLayer: () => <div data-testid="mock-tile-layer" />,
+  CircleMarker: ({ children }) => <div data-testid="mock-marker">{children}</div>,
+  Popup: ({ children }) => <div>{children}</div>,
+  useMap: () => ({ setView: vi.fn() }),
+}));
+
 import App from './App.jsx';
 import KpiStrip from './components/KpiStrip.jsx';
 
@@ -119,7 +128,7 @@ describe('NordRadar Dashboard — Rail & Maritime Integration (Chunk 5)', () => 
     expect(screen.getAllByText('14.2 kt').length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(screen.getByRole('tab', { name: /vessels \(2\)/i }));
-    expect(screen.getByText('KIARA')).toBeInTheDocument();
+    expect(screen.getAllByText('KIARA').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('FI HEL')).toBeInTheDocument();
     expect(screen.getAllByText(/new telemetry detected/i).length).toBeGreaterThanOrEqual(1);
   });

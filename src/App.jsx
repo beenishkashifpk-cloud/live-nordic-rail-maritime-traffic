@@ -3,6 +3,7 @@ import Header from './components/Header.jsx';
 import FreshnessBar from './components/FreshnessBar.jsx';
 import KpiStrip from './components/KpiStrip.jsx';
 import DashboardPanels from './components/DashboardPanels.jsx';
+import TrafficMap from './components/TrafficMap.jsx';
 import RailSummaryPanel from './components/RailSummaryPanel.jsx';
 import SeaSummaryPanel from './components/SeaSummaryPanel.jsx';
 import ActivityFeed from './components/ActivityFeed.jsx';
@@ -117,6 +118,14 @@ export default function App() {
         />
 
         <DashboardPanels
+          mapSlot={
+            <TrafficMap
+              trains={trains}
+              vessels={vessels}
+              theme={theme}
+              loading={railLoading && seaLoading}
+            />
+          }
           railAnalyticsSlot={
             <RailSummaryPanel stats={railStats} loading={railLoading} error={railError} />
           }

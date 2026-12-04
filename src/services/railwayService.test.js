@@ -183,4 +183,22 @@ describe('railwayService and analytics', () => {
     expect(snapshot.latestTimestamp).toBe('2026-12-04T03:01:00.000Z');
     expect(snapshot.fingerprint).toContain('2026-12-04T03:01:00.000Z|1|140');
   });
+
+  it('handles empty railway payload and HTTP 500 cleanly', async () => {
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response(JSON.stringify([]), { status: 200 })
+    );
+    const emptySnapshot = await fetchRailwaySnapshot();
+    expect(emptySnapshot.trains).toEqual([]);
+    expect(emptySnapshot.fingerprint).toBe('empty:0');
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+      new Response('Internal error', { status: 500 })
+    );
+    await expect(fetchRailwaySnapshot()).rejects.toMatchObject({
+      name: 'ApiError',
+      status: 500,
+      code: 'HTTP_ERROR',
+    });
+  });
 });

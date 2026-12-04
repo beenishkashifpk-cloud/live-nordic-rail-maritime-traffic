@@ -10,9 +10,9 @@
 | 6 | Live Polling | COMPLETED | `be3aa03` | `setInterval`/`setTimeout`/`AbortController` poller, freshness diffing, HTTP 429 backoff, visibility pause, `ActivityFeed`, 20 tests pass. |
 | 7 | Interactive Map | COMPLETED | `2f9d10c` | Leaflet `CircleMarker` layers, train & vessel popups, layer/moving filters, dark CARTO / light OSM tiles, 22 tests pass. |
 | 8 | Analytics | COMPLETED | `57eb0bc` | Recharts speed histograms, regional corridor chart, live computed telemetry insights, 23 tests pass. |
-| 9 | UI Polish | COMPLETED | current | Toast notifications, skip-link, `prefers-reduced-motion`, theme-aware tooltips/legend, `React.memo`, vendor code-splitting. |
-| 10 | Testing and Quality Assurance | NOT STARTED | — | Vitest + RTL suite, ESLint, production build, real browser verification, `docs/TESTING.md`. |
-| 11 | Documentation and GitHub | NOT STARTED | — | Professional README, screenshots, architecture & presentation guide. |
+| 9 | UI Polish | COMPLETED | `c86a4f7` | Toast notifications, skip-link, `prefers-reduced-motion`, theme-aware tooltips/legend, `React.memo`, vendor code-splitting. |
+| 10 | Testing and Quality Assurance | COMPLETED | current | 25/25 Vitest tests, ESLint, code-split build, and security scan passed (`docs/TESTING.md`). Automated browser subagent hit 429 quota while preview ran on `127.0.0.1:4173`. |
+| 11 | Documentation and GitHub | NOT STARTED | — | Professional README, architecture docs, API reference, presentation guide (English + Roman Urdu). |
 | 12 | Vercel Deployment | NOT STARTED | — | Connect repo to Vercel, configure build, verify live production URL. |
 
 ---

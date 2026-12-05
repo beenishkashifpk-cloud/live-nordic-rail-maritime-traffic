@@ -79,8 +79,8 @@ Full endpoint schemas and verified headers are documented in [docs/API_DOCUMENTA
 
 ```bash
 # 1. Clone repository
-git clone https://github.com/beenishkashifpk-cloud/live_Nordic_Rail_MaritimeTraffic-Intelligence.git
-cd live_Nordic_Rail_MaritimeTraffic-Intelligence
+git clone https://github.com/beenishkashifpk-cloud/live-nordic-rail-maritime-traffic.git
+cd live-nordic-rail-maritime-traffic
 
 # 2. Install dependencies
 npm install

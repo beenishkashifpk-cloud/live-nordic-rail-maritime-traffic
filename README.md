@@ -71,7 +71,6 @@ Full endpoint schemas and verified headers are documented in [docs/API_DOCUMENTA
 
 ## Screenshots
 
-> Live browser screenshots can be captured from the deployed Vercel URL or local preview (`http://127.0.0.1:4173/`) and placed under `docs/screenshots/`. Automated headless browser capture in this environment was skipped after the browser subagent hit a `429` quota limit.
 <img width="1339" height="648" alt="image" src="https://github.com/user-attachments/assets/099d2d7c-7733-4369-b57c-1c62131d9377" /><br>
 <img width="1336" height="653" alt="image" src="https://github.com/user-attachments/assets/b2133038-cd1a-4669-97bd-91745bd5463c" /><br>
 <img width="1318" height="644" alt="image" src="https://github.com/user-attachments/assets/8c0a5afe-32e2-4abd-8af6-91731ff61157" /><br>
@@ -120,7 +119,7 @@ Latest verified test run: **7 test files, 25 tests passed** (`0` lint errors). S
 ## Deployment
 
 - **Live Production Dashboard:** https://live-nordic-rail-maritime-traffic.vercel.app/
-- **Repository:** https://github.com/beenishkashifpk-cloud/live_Nordic_Rail_MaritimeTraffic-Intelligence
+- **Source repository:** https://github.com/beenishkashifpk-cloud/live-nordic-rail-maritime-traffic
 
 
 ---

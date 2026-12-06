@@ -121,7 +121,7 @@ Latest verified test run: **7 test files, 25 tests passed** (`0` lint errors). S
 
 - **Live Production Dashboard:** https://live-nordic-rail-maritime-traffic.vercel.app/
 - **Repository:** https://github.com/beenishkashifpk-cloud/live_Nordic_Rail_MaritimeTraffic-Intelligence
-- **Vercel Account:** https://vercel.com/beenishkashifpk-6573
+
 
 ---
 
